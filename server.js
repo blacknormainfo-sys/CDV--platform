@@ -27,6 +27,15 @@ app.post("/api/generate", async (req, res) => {
     });
 
     const data = await response.json();
+    
+    if (!response.ok || data.type === "error") {
+      console.error("Anthropic API error:", JSON.stringify(data, null, 2));
+      return res.status(response.status || 500).json({ 
+        error: data.error?.message || data.message || "Anthropic API error",
+        type: data.error?.type || "unknown"
+      });
+    }
+    
     res.json(data);
   } catch (err) {
     console.error("Anthropic API error:", err);
